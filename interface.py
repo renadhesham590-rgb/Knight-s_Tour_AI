@@ -504,6 +504,10 @@ class KnightTourApp:
         best = max(outputs, key=lambda r: (r["success"], len(r["path"])))
         valid = is_valid_tour(path, n)
         success = bool(best["success"] and valid)
+        #Update live stats with final result
+        visited = len(path)
+        self.moves_value.configure(text=f"{visited} / {n*n}")
+        self.progress_label.configure(text=f"{int(visited/(n*n)*100)}% COMPLETE")
         self.header_status.configure(text="TOUR COMPLETED" if success else "PARTIAL TOUR",
                                      fg=GREEN if success else "#F0A35B",
                                      bg="#DDF1E9" if success else "#FFF0D8")
