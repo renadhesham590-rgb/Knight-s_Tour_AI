@@ -199,6 +199,14 @@ class KnightTourApp:
             messagebox.showerror("Invalid board size", str(exc))
             return
 
+        #Warning for board sizes with no complete tour
+        if 2 <= n <= 4:
+            messagebox.showwarning(
+                "No Complete Tour Possible",
+                "A complete Knight's Tour is impossible on a board of this size."
+                "The algorithm will attempt to find the longest partial tour."
+            )
+
         try:
             start_row = int(self.start_row_var.get())
             start_col = int(self.start_col_var.get())
