@@ -4,6 +4,11 @@ import time
 def solve_backtracking(board , row , col , stats, callback = None):
     stats["calls"] += 1
     board.visit_square(row, col)
+
+    #Save the best path found so far
+    if len(board.path) > len(stats["best_path"]):
+        stats["best_path"] = board.path.copy()
+
     event = {
         "type" : "visit",
         "position" : (row , col),
@@ -51,7 +56,7 @@ def run_backtracking(n , start_row = 0 , start_col = 0 , callback = None):
     
     
     stats = {"calls" : 0,
-             "events":[]}
+             "events":[], "best_path":[]}
     start_time = time.perf_counter()
     success = solve_backtracking(
         board,
@@ -60,6 +65,10 @@ def run_backtracking(n , start_row = 0 , start_col = 0 , callback = None):
         stats,
         callback
     )
+    if not success:
+        board.reset_board()
+        for row, col in stats["best_path"]:
+            board.visit_square(row, col)
     end_time = time.perf_counter()
     execution_time = end_time - start_time
     results = {

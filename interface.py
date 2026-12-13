@@ -328,11 +328,11 @@ class KnightTourApp:
         self.current_result = best
         self._last_outputs = outputs
         self._last_choice = choice
-        #if best["algorithm"] == "Backtracking" and best.get("events"):
-            #self._animate_backtracking_events(n, best, outputs, choice)
-        #else:
-            #self._animate_result(n, best["path"], outputs, choice)
-        self._animate_result(n, best["path"], outputs, choice)
+        if best["algorithm"] == "Backtracking" and best.get("events"):
+            self._animate_backtracking_events(n, best, outputs, choice)
+        else:
+            self._animate_result(n, best["path"], outputs, choice)
+            self._animate_result(n, best["path"], outputs, choice)
 
     def _animate_result(self, n, path, outputs, choice):
         """Reveal the route while gliding the knight smoothly between square centres."""
