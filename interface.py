@@ -101,51 +101,47 @@ class KnightTourApp:
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=2, padx=7, pady=(11, 4), sticky="w")
         self.start_col_var = tk.IntVar(value=0)
         ttk.Spinbox(settings, from_=0, to=11, textvariable=self.start_col_var, width=4, state="readonly").grid(row=1, column=2, padx=7, pady=(0,12), sticky="w")
-        # POPULATION SIZE
-        tk.Label(
-             settings,
-             text="POPULATION SIZE",
-             bg=PANEL,
-             fg=MUTED,
-             font=("Segoe UI", 8, "bold")).grid(row=0, column=5, padx=7, pady=(11, 4), sticky="w")
-        
-        ttk.Entry(
-             settings,
-             textvariable=self.population_var,
-             width=7).grid(row=1, column=5, padx=7, pady=(0, 12), sticky="w")
-        # GENERATIONS
-        tk.Label(
-             settings,
-             text="GENERATIONS",
-             bg=PANEL,
-             fg=MUTED,
-             font=("Segoe UI", 8, "bold")).grid(row=0, column=4, padx=7, pady=(11, 4), sticky="w")
-        ttk.Entry(
-            settings,
-            textvariable=self.generations_var,
-            width=7).grid(row=1, column=4, padx=7, pady=(0, 12), sticky="w")
-        tk.Label(settings, text="SOLVING ALGORITHM", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).grid(row=0, column=3, padx=7, pady=(11, 4), sticky="w")
+        # SOLVING ALGORITHM
+        tk.Label(settings, text="SOLVING ALGORITHM", bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).grid(
+             row=0, column=3, padx=7, pady=(11, 4), sticky="w")
         self.algorithm_var = tk.StringVar(value="Backtracking")
-        self.algorithm_box = ttk.Combobox(settings, textvariable=self.algorithm_var, state="readonly",
-                                          values=["Backtracking", "Genetic Algorithm", "Memetic Algorithm", "Compare all"],
-                                          width=19, style="Dark.TCombobox", font=("Segoe UI", 10))
+        self.algorithm_box = ttk.Combobox(settings, textvariable=self.algorithm_var, state="readonly", 
+                                          values=[
+                                               "Backtracking",
+                                               "Genetic Algorithm",
+                                               "Memetic Algorithm",
+                                               "Compare all"],
+                                               width=19,
+                                               style="Dark.TCombobox",
+                                               font=("Segoe UI", 10)
+        )
         self.algorithm_box.grid(row=1, column=3, padx=7, pady=(0, 12), sticky="w")
+        # GENERATIONS
+        tk.Label(settings, text="GENERATIONS", bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).grid(
+             row=0, column=4, padx=7, pady=(11, 4), sticky="w")
+        ttk.Entry(settings, textvariable=self.generations_var, width=7
+                  ).grid(row=1, column=4, padx=7, pady=(0, 12), sticky="w")
+        # POPULATION SIZE
+        tk.Label(settings, text="POPULATION SIZE", bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")
+                 ).grid(row=0, column=5, padx=7, pady=(11, 4), sticky="w")
+        ttk.Entry(settings, textvariable=self.population_var, width=7
+                  ).grid(row=1, column=5, padx=7, pady=(0, 12), sticky="w")
+        # SOLVE BUTTON
         self.solve_button = self._button(settings, "▶  SOLVE TOUR", self.solve, primary=True)
-        self.solve_button.grid(row=1, column=6, padx=(12, 8), pady=(0, 12))
-        self.stop_button = self._button(
-             settings,
-             "■  STOP",
-             self.stop_algorithm)
-        self.stop_button.grid(
-             row=1,
-             column=9,
-             padx=8,
-             pady=(0, 12))
+        self.solve_button.grid(row=1, column=6, padx=8, pady=(0, 12))
+        # RESET BUTTON
+        self._button(settings, "↻  RESET", self.clear
+                     ).grid(row=1, column=7, padx=8, pady=(0, 12))
+        # COMPARE BUTTON
+        self._button(settings, "▥  COMPARE", self.show_saved_comparison
+                     ).grid(row=1, column=8, padx=8, pady=(0, 12))
+        # STOP BUTTON
+        self.stop_button = self._button(settings, "■  STOP", self.stop_algorithm)
+        self.stop_button.grid(row=1, column=9, padx=8, pady=(0, 12))
         self.stop_button.configure(state="disabled")
-        self._button(settings, "↻  RESET", self.clear).grid(row=1, column=5, padx=8, pady=(0, 12))
-        self._button(settings, "▥  COMPARE", self.show_saved_comparison).grid(row=1, column=6, padx=8, pady=(0, 12))
-        settings.grid_columnconfigure(9, weight=1)
+
+        settings.grid_columnconfigure(10, weight=1)
+
 
         body = tk.Frame(self.root, bg=BG)
         body.pack(fill="both", expand=True, padx=24, pady=(0, 16))
