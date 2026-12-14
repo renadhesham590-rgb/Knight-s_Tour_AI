@@ -19,7 +19,6 @@ def evolve(
     mutation_rate=0.25,
     elitism=4,
     local_search_fn=None,
-    cancelled=lambda: False,
     on_generation=None,
 ):
     if n <= 0:
@@ -46,9 +45,7 @@ def evolve(
     start_time = time.perf_counter()
     population = []
     for _ in range(population_size):
-        if cancelled():
-            break
-        population.append(build_tour_fn(n, start, cancelled=cancelled))
+        population.append(build_tour_fn(n, start))
     history = []
     if not population:
         return {
@@ -56,13 +53,10 @@ def evolve(
             "generations": 0,
             "elapsed_time": time.perf_counter() - start_time,
             "history": [],
-            "success": False,
-            "stopped": True,}
+            "success": False}
     best = max(population, key=len)[:]
 
     for gen in range(1, generations + 1):
-        if cancelled():
-            break
 
         population.sort(key=len, reverse=True)
         if len(population[0]) > len(best):
@@ -78,23 +72,13 @@ def evolve(
         elite_count = min(population_size, max(1, elitism))
         next_pop = [ind[:] for ind in population[: elite_count]]
         while len(next_pop) < population_size:
-            if cancelled():
-                break
             p1, p2 = select_parent(population), select_parent(population)
-            child = (crossover_fn(p1, p2, n, start, cancelled=cancelled) if random.random() < crossover_rate else p1[:])
-            if cancelled():
-                break
+            child = (crossover_fn(p1, p2, n, start) if random.random() < crossover_rate else p1[:])
             if random.random() < mutation_rate:
-                child = mutate_fn(child, n, start, cancelled)
-                if cancelled():
-                    break
+                child = mutate_fn(child, n, start)
             if local_search_fn:
                 child = local_search_fn(child, n)
-            if cancelled():
-                break
             next_pop.append(child)
-        if cancelled():
-            break
         population = next_pop
 
     return {
@@ -102,6 +86,5 @@ def evolve(
         "generations": len(history),
         "elapsed_time": time.perf_counter() - start_time,
         "history": history,
-        "success": len(best) == n * n and is_valid_tour(best, n),
-        "stopped": cancelled()
+        "success": len(best) == n * n and is_valid_tour(best, n)
     }

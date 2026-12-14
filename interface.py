@@ -39,8 +39,6 @@ class KnightTourApp:
         # Algorithm control settings
         self.population_var = tk.StringVar(value="50")
         self.generations_var = tk.StringVar(value="180")
-        # Used to request algorithm cancellation
-        self.stop_event = threading.Event()
 
         self.current_result = None
         self._configure_styles()
@@ -135,10 +133,6 @@ class KnightTourApp:
         # COMPARE BUTTON
         self._button(settings, "▥  COMPARE", self.show_saved_comparison
                      ).grid(row=1, column=8, padx=8, pady=(0, 12))
-        # STOP BUTTON
-        self.stop_button = self._button(settings, "■  STOP", self.stop_algorithm)
-        self.stop_button.grid(row=1, column=9, padx=8, pady=(0, 12))
-        self.stop_button.configure(state="disabled")
 
         settings.grid_columnconfigure(10, weight=1)
 
@@ -287,9 +281,7 @@ class KnightTourApp:
         if not names:
             return
 
-        self.stop_event.clear()
         self.worker_running = True
-        self.stop_button.configure(state="normal")
         self.solve_button.configure(state="disabled", text="RUNNING…")
         self.header_status.configure(text="SOLVING", fg=GOLD, bg="#FFF0D8")
         self.status_var.set("Algorithm is running. The interface will remain responsive.")
@@ -310,24 +302,21 @@ class KnightTourApp:
                         result = run_backtracking(
                             n,
                             start_row=start_row,
-                            start_col=start_col,
-                            cancelled=self.stop_event.is_set
+                            start_col=start_col
                         )
                     elif name == "Genetic Algorithm":
                         result = genetic_algorithm(
                             n,
                             start=start,
                             population_size=population_size,
-                            generations=generations,
-                            cancelled=self.stop_event.is_set
+                            generations=generations
                         )
                     else:
                         result = memetic_algorithm(
                             n,
                             start=start,
                             population_size=population_size,
-                            generations=generations,
-                            cancelled=self.stop_event.is_set
+                            generations=generations
                         )
                     result["board_size"] = n
                     outputs.append(result)
@@ -336,17 +325,6 @@ class KnightTourApp:
             self.root.after(0, lambda: self._finish_worker(n, choice, outputs, error))
 
         threading.Thread(target=worker, daemon=True).start()
-
-    def stop_algorithm(self):
-        if self.worker_running:
-            self.stop_event.set()
-            self.stop_button.configure(state="disabled")
-            self.status_var.set("Stopping algorithm...")
-            self.header_status.configure(
-                text="STOPPING",
-                fg=GOLD,
-                bg="#FFF0D8"
-        )
 
     def speed_up_animation(self):
         if self.animation_after is None:

@@ -4,9 +4,7 @@ import time
 from board import KnightBoard
 from utils import get_valid_moves, is_valid_tour
 
-def choose_next(board, row, col, cancelled=lambda: False):
-    if cancelled():
-        return None
+def choose_next(board, row, col):
     # warnsdorff style: prefer squares with few onward moves, with some randomness
     options = get_valid_moves(board, row, col)
     if not options:
@@ -19,20 +17,15 @@ def choose_next(board, row, col, cancelled=lambda: False):
     return random.choice([p for p in options if degrees[p] <= best + 1])
 
 
-def grow_path(prefix, n, cancelled=lambda: False):
+def grow_path(prefix, n):
     board = KnightBoard(n)
 
     for row, col in prefix:
-        if cancelled():
-            break
         board.visit_square(row, col)
 
     while not board.is_tour_complete():
-        if cancelled():
-            break
-
         row, col = board.path[-1]
-        nxt = choose_next(board, row, col, cancelled)
+        nxt = choose_next(board, row, col)
 
         if nxt is None:
             break
@@ -42,25 +35,19 @@ def grow_path(prefix, n, cancelled=lambda: False):
     return board.path[:]
 
 
-def build_random_tour(n, start=(0,0), cancelled=lambda: False):
-    return grow_path([start], n, cancelled)
+def build_random_tour(n, start=(0,0)):
+    return grow_path([start], n)
 
 
-def crossover(parent_a, parent_b, n, start=(0,0), cancelled=lambda: False):
-    if cancelled():
-        return parent_a[:]
-
+def crossover(parent_a, parent_b, n, start=(0,0)):
     if len(parent_a) <= 1:
-        return build_random_tour(n, start, cancelled)
+        return build_random_tour(n, start)
     # prefix from a, then follow b's order where the move is legal
     cut = random.randint(1, len(parent_a) - 1)
     child = parent_a[:cut]
     visited = set(child)
 
     for square in parent_b:
-        if cancelled():
-            break
-
         dr = abs(square[0] - child[-1][0])
         dc = abs(square[1] - child[-1][1])
 
@@ -68,23 +55,21 @@ def crossover(parent_a, parent_b, n, start=(0,0), cancelled=lambda: False):
             child.append(square)
             visited.add(square)
 
-    return grow_path(child, n, cancelled)
+    return grow_path(child, n)
 
 
-def mutate(path, n, start=(0,0), cancelled=lambda: False):
-    if cancelled():
-        return path[:]
+def mutate(path, n, start=(0,0)):
 
     if len(path) <= 2:
-        return build_random_tour(n, start, cancelled)
+        return build_random_tour(n, start)
     # drop a random tail and regrow it
     cut = random.randint(1, len(path) - 1)
-    return grow_path(path[:cut], n, cancelled)
+    return grow_path(path[:cut], n)
 
 
 
 def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
-                      mutation_rate=0.25, cancelled=lambda: False,
+                      mutation_rate=0.25,
                       progress=lambda g, best: None):
 
     if n <= 0:
@@ -113,38 +98,19 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
             "path": [start],
             "execution_time": time.perf_counter() - start_time,
             "board_size": n,
-            "iterations": 0,
-            "stopped": False
+            "iterations": 0
         }
 
     # Create the initial population
     population = []
 
     for _ in range(population_size):
-        if cancelled():
-            break
-
-        population.append(build_random_tour(n, start, cancelled))
-
-    if not population:
-        return {
-            "algorithm": "Genetic Algorithm",
-            "success": False,
-            "path": [],
-            "execution_time": time.perf_counter() - start_time,
-            "board_size": n,
-            "iterations": 0,
-            "stopped": True
-        }
+        population.append(build_random_tour(n, start))
 
     best = max(population, key=len)[:]
     completed_generations = 0
 
     for generation in range(1, generations + 1):
-
-        if cancelled():
-            break
-
         population.sort(key=len, reverse=True)
 
         if len(population[0]) > len(best):
@@ -159,8 +125,7 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
                 "path": best,
                 "execution_time": time.perf_counter() - start_time,
                 "board_size": n,
-                "iterations": generation,
-                "stopped": False
+                "iterations": generation
             }
 
         # Keep the top 10% of the population
@@ -175,24 +140,12 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
 
         while len(new_population) < population_size:
 
-            if cancelled():
-                break
-
-            child = crossover(pick(), pick(), n, start, cancelled)
-
-            if cancelled():
-                break
+            child = crossover(pick(), pick(), n, start)
 
             if random.random() < mutation_rate:
-                child = mutate(child, n, start, cancelled)
-
-            if cancelled():
-                break
+                child = mutate(child, n, start)
 
             new_population.append(child)
-
-        if cancelled():
-            break
 
         population = new_population
         completed_generations = generation
@@ -208,6 +161,5 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
         "path": best,
         "execution_time": time.perf_counter() - start_time,
         "board_size": n,
-        "iterations": completed_generations,
-        "stopped": cancelled()
+        "iterations": completed_generations
     }
