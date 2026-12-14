@@ -104,11 +104,11 @@ These measurements help demonstrate the differences between the implemented appr
 
 ## 9. Documentation and Diagrams
 
-The project's detailed documentation will include:
+The project's detailed report will include:
 
 - System architecture diagram.
 - Algorithm flowcharts.
-- UML diagrams.
+- UML diagrams(Class, Use-Case, Sequence)
 - Algorithm explanations and analysis.
 - Experimental results and comparison.
 - Literature review and references.
@@ -117,13 +117,13 @@ The project's detailed documentation will include:
 
 | Name | Contribution |
 |---|---|
-| Renad Hesham | [Add contribution] |
-| Kerols Hesham | [Add contribution] |
-| Kholoud Wael | [Add contribution] |
-| Layaly Mohamed | [Add contribution] |
-| Omar Sameh | [Add contribution] |
-| Sarah Elsaify | [Add contribution] |
+| Renad Hesham | [board.py, utils.py, report] |
+| Kerols Hesham | [backtracking_algorithm.py] |
+| Kholoud Wael | [genetic_algorithm.py] |
+| Layaly Mohamed | [genetic_algorithm_evolution.py] |
+| Omar Sameh | [memetic_algorithm.py] |
+| Sarah Elsaify | [Tkinter GUI: comparison.py, visualization.py, interface.py] |
 
 ## 11. Screenshots
 
-Application screenshots and algorithm visualizations will be added here.
+Screenshots of test cases and a comparison table between them is available in the report (Knight's Tour Report)
