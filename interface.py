@@ -310,21 +310,25 @@ class KnightTourApp:
                         result = run_backtracking(
                             n,
                             start_row=start_row,
-                            start_col=start_col
+                            start_col=start_col,
+                            cancelled=self.stop_event.is_set
                         )
                     elif name == "Genetic Algorithm":
                         result = genetic_algorithm(
                             n,
                             start=start,
                             population_size=population_size,
-                            generations=generations
+                            generations=generations,
+                            cancelled=self.stop_event.is_set
                         )
                     else:
                         result = memetic_algorithm(
                             n,
                             start=start,
                             population_size=population_size,
-                            generations=generations)
+                            generations=generations,
+                            cancelled=self.stop_event.is_set
+                        )
                     result["board_size"] = n
                     outputs.append(result)
             except Exception as exc:  # deliver worker errors safely to Tk

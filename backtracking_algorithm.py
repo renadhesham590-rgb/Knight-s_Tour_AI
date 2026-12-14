@@ -23,6 +23,8 @@ def solve_backtracking(board , row , col , stats, callback = None, cancelled = l
         return True
     moves = get_valid_moves(board, row , col )
     for next_row , next_col in moves:
+        if cancelled():
+            break
         if solve_backtracking(board, next_row , next_col, stats,callback, cancelled):
             return True
     board.unvisit_square(row, col)
