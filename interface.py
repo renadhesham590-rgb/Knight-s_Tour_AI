@@ -35,6 +35,13 @@ class KnightTourApp:
         self.animation_after = None
         self.animation_delay = 50
         self.worker_running = False
+
+        # Algorithm control settings
+        self.population_var = tk.StringVar(value="50")
+        self.generations_var = tk.StringVar(value="180")
+        # Used to request algorithm cancellation
+        self.stop_event = threading.Event()
+
         self.current_result = None
         self._configure_styles()
         self._build()
@@ -94,6 +101,29 @@ class KnightTourApp:
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=2, padx=7, pady=(11, 4), sticky="w")
         self.start_col_var = tk.IntVar(value=0)
         ttk.Spinbox(settings, from_=0, to=11, textvariable=self.start_col_var, width=4, state="readonly").grid(row=1, column=2, padx=7, pady=(0,12), sticky="w")
+        # POPULATION SIZE
+        tk.Label(
+             settings,
+             text="POPULATION SIZE",
+             bg=PANEL,
+             fg=MUTED,
+             font=("Segoe UI", 8, "bold")).grid(row=0, column=5, padx=7, pady=(11, 4), sticky="w")
+        
+        ttk.Entry(
+             settings,
+             textvariable=self.population_var,
+             width=7).grid(row=1, column=5, padx=7, pady=(0, 12), sticky="w")
+        # GENERATIONS
+        tk.Label(
+             settings,
+             text="GENERATIONS",
+             bg=PANEL,
+             fg=MUTED,
+             font=("Segoe UI", 8, "bold")).grid(row=0, column=4, padx=7, pady=(11, 4), sticky="w")
+        ttk.Entry(
+            settings,
+            textvariable=self.generations_var,
+            width=7).grid(row=1, column=4, padx=7, pady=(0, 12), sticky="w")
         tk.Label(settings, text="SOLVING ALGORITHM", bg=PANEL, fg=MUTED,
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=3, padx=7, pady=(11, 4), sticky="w")
         self.algorithm_var = tk.StringVar(value="Backtracking")
@@ -102,10 +132,20 @@ class KnightTourApp:
                                           width=19, style="Dark.TCombobox", font=("Segoe UI", 10))
         self.algorithm_box.grid(row=1, column=3, padx=7, pady=(0, 12), sticky="w")
         self.solve_button = self._button(settings, "▶  SOLVE TOUR", self.solve, primary=True)
-        self.solve_button.grid(row=1, column=4, padx=(12, 8), pady=(0, 12))
+        self.solve_button.grid(row=1, column=6, padx=(12, 8), pady=(0, 12))
+        self.stop_button = self._button(
+             settings,
+             "■  STOP",
+             self.stop_algorithm)
+        self.stop_button.grid(
+             row=1,
+             column=9,
+             padx=8,
+             pady=(0, 12))
+        self.stop_button.configure(state="disabled")
         self._button(settings, "↻  RESET", self.clear).grid(row=1, column=5, padx=8, pady=(0, 12))
         self._button(settings, "▥  COMPARE", self.show_saved_comparison).grid(row=1, column=6, padx=8, pady=(0, 12))
-        settings.grid_columnconfigure(7, weight=1)
+        settings.grid_columnconfigure(9, weight=1)
 
         body = tk.Frame(self.root, bg=BG)
         body.pack(fill="both", expand=True, padx=24, pady=(0, 16))
@@ -218,6 +258,22 @@ class KnightTourApp:
 
         start = (start_row, start_col)
 
+        # Read GA and MA parameters
+        choice = self.algorithm_var.get()
+        try:
+            population_text = self.population_var.get().strip()
+            generations_text = self.generations_var.get().strip()
+            population_size = int(population_text) if population_text else 50
+            generations = int(generations_text) if generations_text else 180
+            if not 10 <= population_size <= 200:
+                raise ValueError("Population size must be between 10 and 200.")
+            if not 10 <= generations <= 1000:
+                raise ValueError("Generations must be between 10 and 1000.")
+
+        except (ValueError, tk.TclError) as exc:
+            messagebox.showerror("Invalid Parameters", str(exc))
+            return
+
         #Check whether a complete tour is possible
         if n % 2 == 1 and (start_row + start_col) % 2 != 0:
             messagebox.showwarning(
@@ -226,7 +282,6 @@ class KnightTourApp:
                 "The algorithm will still run, but will return a partial tour."
             )
 
-        choice = self.algorithm_var.get()
         names = ["Backtracking", "Genetic Algorithm", "Memetic Algorithm"] if choice == "Compare all" else [choice]
         if "Backtracking" in names and n > 6:
             if not messagebox.askyesno("Backtracking warning", "Backtracking can take a long time on larger boards. Continue?"):
@@ -236,7 +291,9 @@ class KnightTourApp:
         if not names:
             return
 
+        self.stop_event.clear()
         self.worker_running = True
+        self.stop_button.configure(state="normal")
         self.solve_button.configure(state="disabled", text="RUNNING…")
         self.header_status.configure(text="SOLVING", fg=GOLD, bg="#FFF0D8")
         self.status_var.set("Algorithm is running. The interface will remain responsive.")
@@ -263,15 +320,15 @@ class KnightTourApp:
                         result = genetic_algorithm(
                             n,
                             start=start,
-                            population_size=50,
-                            generations=180
+                            population_size=population_size,
+                            generations=generations
                         )
                     else:
                         result = memetic_algorithm(
                             n,
                             start=start,
-                            population_size=50,
-                            generations=180)
+                            population_size=population_size,
+                            generations=generations)
                     result["board_size"] = n
                     outputs.append(result)
             except Exception as exc:  # deliver worker errors safely to Tk
@@ -279,6 +336,17 @@ class KnightTourApp:
             self.root.after(0, lambda: self._finish_worker(n, choice, outputs, error))
 
         threading.Thread(target=worker, daemon=True).start()
+
+    def stop_algorithm(self):
+        if self.worker_running:
+            self.stop_event.set()
+            self.stop_button.configure(state="disabled")
+            self.status_var.set("Stopping algorithm...")
+            self.header_status.configure(
+                text="STOPPING",
+                fg=GOLD,
+                bg="#FFF0D8"
+        )
 
     def speed_up_animation(self):
         if self.animation_after is None:

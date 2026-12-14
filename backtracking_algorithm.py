@@ -1,8 +1,10 @@
 from board import KnightBoard 
 from utils import get_valid_moves
 import time 
-def solve_backtracking(board , row , col , stats, callback = None):
+def solve_backtracking(board , row , col , stats, callback = None, cancelled = lambda : False):
     stats["calls"] += 1
+    if cancelled():
+        return False
     board.visit_square(row, col)
 
     #Save the best path found so far
@@ -21,7 +23,7 @@ def solve_backtracking(board , row , col , stats, callback = None):
         return True
     moves = get_valid_moves(board, row , col )
     for next_row , next_col in moves:
-        if solve_backtracking(board, next_row , next_col, stats,callback):
+        if solve_backtracking(board, next_row , next_col, stats,callback, cancelled):
             return True
     board.unvisit_square(row, col)
     event = {
@@ -34,7 +36,7 @@ def solve_backtracking(board , row , col , stats, callback = None):
         callback(event)
     return False
  
-def run_backtracking(n , start_row = 0 , start_col = 0 , callback = None):
+def run_backtracking(n , start_row = 0 , start_col = 0 , callback = None, cancelled = lambda : False):
 
     if n <= 0:
         raise ValueError("Board size must be positive")
@@ -63,7 +65,8 @@ def run_backtracking(n , start_row = 0 , start_col = 0 , callback = None):
         start_row,
         start_col,
         stats,
-        callback
+        callback,
+        cancelled
     )
     if not success:
         board.reset_board()
@@ -74,6 +77,7 @@ def run_backtracking(n , start_row = 0 , start_col = 0 , callback = None):
     results = {
         "algorithm": "Backtracking",
         "success": success,
+        "stopped": cancelled(),
         "board": board,
         "path": board.path.copy(),
         "execution_time": execution_time,

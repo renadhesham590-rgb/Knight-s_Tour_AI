@@ -5,7 +5,7 @@ from genetic_algorithm_evolution import evolve
 from utils import is_valid_tour
 
 
-def local_search(path, n, trials=3):
+def local_search(path, n, trials=3, cancelled=lambda: False):
     best_path = path[:]
     if len(best_path) <= 1:
         return best_path
@@ -17,8 +17,10 @@ def local_search(path, n, trials=3):
     selected_cuts = random.sample(possible_cuts, number_of_trials)
 
     for cut in selected_cuts:
+        if cancelled():
+            break
         prefix = best_path[:cut]
-        candidate = grow_path(prefix, n)
+        candidate = grow_path(prefix, n, cancelled=cancelled)
         if len(candidate) > len(best_path):
             best_path = candidate
         if len(best_path) == n * n and is_valid_tour(best_path, n):
@@ -31,7 +33,7 @@ def memetic_algorithm(
     n,  # n --> number of squares
     start=(0,0),
     population_size=60,
-    generations=250,
+    generations=250, # maximum number of generations
     crossover_rate=0.85,
     mutation_rate=0.25,
     elitism=4,  # best paths kept for the next generation
@@ -64,7 +66,8 @@ def memetic_algorithm(
             "board_size": n,
             "iterations": 0,
             "generations": 0,
-            "history": []
+            "history": [],
+            "stopped": False,
         }
 
     result = evolve(
@@ -78,10 +81,11 @@ def memetic_algorithm(
         crossover_rate=crossover_rate,
         mutation_rate=mutation_rate,
         elitism=min(max(1, elitism), population_size),
-        local_search_fn=lambda path, size: local_search(
+        local_search_fn=lambda path, size, stop_check: local_search(
             path,
             size,
-            trials=local_search_trials
+            trials=local_search_trials,
+            cancelled=stop_check
         ),
         cancelled=cancelled,
         on_generation=on_generation

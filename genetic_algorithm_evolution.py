@@ -44,9 +44,21 @@ def evolve(
         raise ValueError("Invalid starting position")
     
     start_time = time.perf_counter()
-    population = [build_tour_fn(n, start) for _ in range(population_size)]
-    best = max(population, key=len)[:]
+    population = []
+    for _ in range(population_size):
+        if cancelled():
+            break
+        population.append(build_tour_fn(n, start, cancelled=cancelled))
     history = []
+    if not population:
+        return {
+            "best_tour": [],
+            "generations": 0,
+            "elapsed_time": time.perf_counter() - start_time,
+            "history": [],
+            "success": False,
+            "stopped": True,}
+    best = max(population, key=len)[:]
 
     for gen in range(1, generations + 1):
         if cancelled():
@@ -66,15 +78,24 @@ def evolve(
         elite_count = min(population_size, max(1, elitism))
         next_pop = [ind[:] for ind in population[: elite_count]]
         while len(next_pop) < population_size:
+            if cancelled():
+                break
             p1, p2 = select_parent(population), select_parent(population)
-            child = crossover_fn(p1, p2, n, start) if random.random() < crossover_rate else p1[:]
+            child = (crossover_fn(p1, p2, n, start, cancelled=cancelled) if random.random() < crossover_rate else p1[:])
+            if cancelled():
+                break
             if random.random() < mutation_rate:
-                child = mutate_fn(child, n, start)
+                child = mutate_fn(child, n, start, cancelled)
+                if cancelled():
+                    break
             if local_search_fn:
                 child = local_search_fn(child, n)
-            next_pop.append(child)
-
+                if cancelled():
+                    break
+                next_pop.append(child)
         population = next_pop
+        if cancelled():
+            break
 
     return {
         "best_tour": best,
@@ -82,4 +103,5 @@ def evolve(
         "elapsed_time": time.perf_counter() - start_time,
         "history": history,
         "success": len(best) == n * n and is_valid_tour(best, n),
+        "stopped": cancelled()
     }
