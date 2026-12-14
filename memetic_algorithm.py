@@ -28,13 +28,13 @@ def local_search(path, n, trials=3):
 
 
 def memetic_algorithm(
-    n,  # n --> number of squares
+    n,
     start=(0,0),
     population_size=60,
-    generations=250, # maximum number of generations
+    generations=250,
     crossover_rate=0.85,
     mutation_rate=0.25,
-    elitism=4,  # best paths kept for the next generation
+    elitism=4,
     local_search_trials=3,
     on_generation=None,
 ):

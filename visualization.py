@@ -64,7 +64,7 @@ class BoardView(tk.Canvas):
         y0 = (height - board_size) / 2
         self._geometry = (x0, y0, cell)
 
-        # Soft shadow and clean teal frame.
+        
         self.create_rectangle(x0-11, y0-11, x0+board_size+11, y0+board_size+11,
                               fill="#DDE7E6", outline="#178C85", width=2)
         self.create_rectangle(x0-6, y0-6, x0+board_size+6, y0+board_size+6,
@@ -96,7 +96,7 @@ class BoardView(tk.Canvas):
                              arrow=tk.LAST, arrowshape=(10, 12, 5),
                              smooth=True, capstyle=tk.ROUND)
 
-        # Only show move hints while the knight is stationary.
+        
         if self.show_possible and current is not None and knight_position is None:
             r, c = current
             moves = ((-2,-1),(-2,1),(-1,-2),(-1,2),(1,-2),(1,2),(2,-1),(2,1))
@@ -127,8 +127,7 @@ class BoardView(tk.Canvas):
             cx, cy = x0+kc*cell+cell/2, y0+kr*cell+cell/2
             ring = self.create_oval(cx-cell*.43, cy-cell*.43, cx+cell*.43, cy+cell*.43,
                                     outline=COLORS["gold"], width=3)
-            # Keep the knight as persistent Canvas items so animation frames
-            # only move these items instead of rebuilding the entire board.
+            
             highlight = self.create_text(cx+1, cy+2, text="♞", fill="#FFFFFF",
                                          font=("Segoe UI Symbol", max(22, int(cell*.66)), "bold"))
             glyph = self.create_text(cx, cy, text="♞", fill="#176D68",

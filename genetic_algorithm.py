@@ -5,7 +5,7 @@ from board import KnightBoard
 from utils import get_valid_moves, is_valid_tour
 
 def choose_next(board, row, col):
-    # warnsdorff style: prefer squares with few onward moves, with some randomness
+    
     options = get_valid_moves(board, row, col)
     if not options:
         return None
@@ -42,7 +42,7 @@ def build_random_tour(n, start=(0,0)):
 def crossover(parent_a, parent_b, n, start=(0,0)):
     if len(parent_a) <= 1:
         return build_random_tour(n, start)
-    # prefix from a, then follow b's order where the move is legal
+    
     cut = random.randint(1, len(parent_a) - 1)
     child = parent_a[:cut]
     visited = set(child)
@@ -62,7 +62,7 @@ def mutate(path, n, start=(0,0)):
 
     if len(path) <= 2:
         return build_random_tour(n, start)
-    # drop a random tail and regrow it
+    
     cut = random.randint(1, len(path) - 1)
     return grow_path(path[:cut], n)
 
@@ -101,7 +101,7 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
             "iterations": 0
         }
 
-    # Create the initial population
+    
     population = []
 
     for _ in range(population_size):
@@ -128,7 +128,7 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
                 "iterations": generation
             }
 
-        # Keep the top 10% of the population
+        
         elite = min(population_size, max(1, population_size // 10))
         new_population = [p[:] for p in population[:elite]]
 

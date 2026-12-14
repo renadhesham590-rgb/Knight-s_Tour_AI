@@ -6,7 +6,6 @@ def solve_backtracking(board , row , col , stats, callback = None):
     stats["calls"] += 1
     board.visit_square(row, col)
 
-    #Save the best path found so far
     if len(board.path) > len(stats["best_path"]):
         stats["best_path"] = board.path.copy()
 

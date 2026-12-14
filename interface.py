@@ -1,8 +1,3 @@
-"""Game-style Tkinter interface for the Knight's Tour project.
-
-The algorithms run in a worker thread. Their returned paths are animated on the
-board in the main Tkinter thread, keeping the interface responsive.
-"""
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -36,7 +31,7 @@ class KnightTourApp:
         self.animation_delay = 50
         self.worker_running = False
 
-        # Algorithm control settings
+        
         self.population_var = tk.StringVar(value="50")
         self.generations_var = tk.StringVar(value="180")
 
@@ -82,7 +77,7 @@ class KnightTourApp:
                                       font=("Segoe UI", 9, "bold"), padx=14, pady=8)
         self.header_status.pack(side="right", pady=8)
 
-        # Settings strip.
+        
         settings = tk.Frame(self.root, bg=PANEL, highlightbackground="#D5E2E0", highlightthickness=1)
         settings.pack(fill="x", padx=24, pady=(0, 16))
         tk.Label(settings, text="BOARD SIZE", bg=PANEL, fg=MUTED,
@@ -99,7 +94,7 @@ class KnightTourApp:
                  font=("Segoe UI", 8, "bold")).grid(row=0, column=2, padx=7, pady=(11, 4), sticky="w")
         self.start_col_var = tk.IntVar(value=0)
         ttk.Spinbox(settings, from_=0, to=11, textvariable=self.start_col_var, width=4, state="readonly").grid(row=1, column=2, padx=7, pady=(0,12), sticky="w")
-        # SOLVING ALGORITHM
+        
         tk.Label(settings, text="SOLVING ALGORITHM", bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).grid(
              row=0, column=3, padx=7, pady=(11, 4), sticky="w")
         self.algorithm_var = tk.StringVar(value="Backtracking")
@@ -114,23 +109,23 @@ class KnightTourApp:
                                                font=("Segoe UI", 10)
         )
         self.algorithm_box.grid(row=1, column=3, padx=7, pady=(0, 12), sticky="w")
-        # GENERATIONS
+        
         tk.Label(settings, text="GENERATIONS", bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).grid(
              row=0, column=4, padx=7, pady=(11, 4), sticky="w")
         ttk.Entry(settings, textvariable=self.generations_var, width=7
                   ).grid(row=1, column=4, padx=7, pady=(0, 12), sticky="w")
-        # POPULATION SIZE
+        
         tk.Label(settings, text="POPULATION SIZE", bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")
                  ).grid(row=0, column=5, padx=7, pady=(11, 4), sticky="w")
         ttk.Entry(settings, textvariable=self.population_var, width=7
                   ).grid(row=1, column=5, padx=7, pady=(0, 12), sticky="w")
-        # SOLVE BUTTON
+        
         self.solve_button = self._button(settings, "▶  SOLVE TOUR", self.solve, primary=True)
         self.solve_button.grid(row=1, column=6, padx=8, pady=(0, 12))
-        # RESET BUTTON
+        
         self._button(settings, "↻  RESET", self.clear
                      ).grid(row=1, column=7, padx=8, pady=(0, 12))
-        # COMPARE BUTTON
+        
         self._button(settings, "▥  COMPARE", self.show_saved_comparison
                      ).grid(row=1, column=8, padx=8, pady=(0, 12))
 
@@ -229,7 +224,7 @@ class KnightTourApp:
             messagebox.showerror("Invalid board size", str(exc))
             return
 
-        #Warning for board sizes with no complete tour
+        
         if 2 <= n <= 4:
             messagebox.showwarning(
                 "No Complete Tour Possible",
@@ -248,7 +243,7 @@ class KnightTourApp:
 
         start = (start_row, start_col)
 
-        # Read GA and MA parameters
+        
         choice = self.algorithm_var.get()
         try:
             population_text = self.population_var.get().strip()
@@ -264,7 +259,7 @@ class KnightTourApp:
             messagebox.showerror("Invalid Parameters", str(exc))
             return
 
-        #Check whether a complete tour is possible
+        
         if n % 2 == 1 and (start_row + start_col) % 2 != 0:
             messagebox.showwarning(
                 "Impossible starting position",
@@ -320,7 +315,7 @@ class KnightTourApp:
                         )
                     result["board_size"] = n
                     outputs.append(result)
-            except Exception as exc:  # deliver worker errors safely to Tk
+            except Exception as exc:
                 error = str(exc)
             self.root.after(0, lambda: self._finish_worker(n, choice, outputs, error))
 
@@ -350,12 +345,12 @@ class KnightTourApp:
             return
         best = self.current_result
         n = best["board_size"]
-        # Display the final board immediately.
+        
         self.board_view.draw(
             n,
             best["path"],
             visible_steps=len(best["path"]))
-        # Display the final statistics.
+        
         outputs = [
             self.results[(n, result["algorithm"])]
             for result in self._last_outputs]
@@ -389,7 +384,7 @@ class KnightTourApp:
             self._animate_result(n, best["path"], outputs, choice)
 
     def _animate_result(self, n, path, outputs, choice):
-        """Reveal the route while gliding the knight smoothly between square centres."""
+        
         import time
 
         if self.animation_after:
@@ -407,8 +402,7 @@ class KnightTourApp:
             self._show_final_results(n, outputs, choice, path)
             return
 
-        # Each knight move takes about 190 ms and is redrawn at ~60 frames/second.
-        # Smoothstep easing removes the abrupt start/stop feeling of square-by-square jumps.
+        
         move_duration = 190
         frame_interval = 16
         segment = 1
@@ -432,7 +426,7 @@ class KnightTourApp:
             row = r0 + (r1 - r0) * eased
             col = c0 + (c1 - c0) * eased
 
-            # Keep the already completed route visible while the knight glides.
+            
             self.board_view.move_knight(row, col)
             progress = segment - 1 + eased
             self.moves_value.configure(text=f"{min(total, int(progress + 1))} / {n*n}")
@@ -453,7 +447,6 @@ class KnightTourApp:
         animate_frame()
 
     def _animate_backtracking_events(self, n, best, outputs, choice):
-        """Animate every visit and unvisit made by Backtracking."""
 
         if self.animation_after:
             self.root.after_cancel(self.animation_after)
@@ -488,8 +481,7 @@ class KnightTourApp:
                 self.animation_delay = 50
                 self.speed_button.configure(text="⏩ FAST FORWARD")
 
-                # Show the final successful path, or an empty board
-                # if no complete tour was found.
+                
                 self.board_view.draw(
                     n,
                     best["path"],
@@ -511,7 +503,7 @@ class KnightTourApp:
                 if active_path and active_path[-1] == position:
                     active_path.pop()
 
-            # Redraw the board after every visit or backtrack.
+            
             self.board_view.draw(
                 n,
                 active_path,
@@ -521,7 +513,7 @@ class KnightTourApp:
                 )
             )
 
-            # Update the live statistics.
+            
             visited = len(active_path)
 
             self.moves_value.configure(
@@ -558,7 +550,7 @@ class KnightTourApp:
         best = max(outputs, key=lambda r: (r["success"], len(r["path"])))
         valid = is_valid_tour(path, n)
         success = bool(best["success"] and valid)
-        #Update live stats with final result
+        
         visited = len(path)
         self.moves_value.configure(text=f"{visited} / {n*n}")
         self.progress_label.configure(text=f"{int(visited/(n*n)*100)}% COMPLETE")
