@@ -90,12 +90,12 @@ def evolve(
                     break
             if local_search_fn:
                 child = local_search_fn(child, n)
-                if cancelled():
-                    break
-                next_pop.append(child)
-        population = next_pop
+            if cancelled():
+                break
+            next_pop.append(child)
         if cancelled():
             break
+        population = next_pop
 
     return {
         "best_tour": best,

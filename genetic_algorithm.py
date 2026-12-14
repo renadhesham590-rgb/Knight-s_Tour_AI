@@ -82,8 +82,11 @@ def mutate(path, n, start=(0,0), cancelled=lambda: False):
     return grow_path(path[:cut], n, cancelled)
 
 
-def genetic_algorithm(n, start=(0,0), population_size=60, generations=250, mutation_rate=0.25,
-                      cancelled=lambda: False, progress=lambda g, best: None):
+
+def genetic_algorithm(n, start=(0,0), population_size=60, generations=250,
+                      mutation_rate=0.25, cancelled=lambda: False,
+                      progress=lambda g, best: None):
+
     if n <= 0:
         raise ValueError("Board size must be positive")
 
@@ -111,24 +114,46 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250, mutat
             "execution_time": time.perf_counter() - start_time,
             "board_size": n,
             "iterations": 0,
-            "stopped": False}
+            "stopped": False
+        }
 
+    # Create the initial population
+    population = []
 
-    population = [build_random_tour(n, start, cancelled) for _ in range(population_size)]
+    for _ in range(population_size):
+        if cancelled():
+            break
+
+        population.append(build_random_tour(n, start, cancelled))
+
+    if not population:
+        return {
+            "algorithm": "Genetic Algorithm",
+            "success": False,
+            "path": [],
+            "execution_time": time.perf_counter() - start_time,
+            "board_size": n,
+            "iterations": 0,
+            "stopped": True
+        }
+
     best = max(population, key=len)[:]
-    generation = 0
+    completed_generations = 0
 
     for generation in range(1, generations + 1):
+
         if cancelled():
             break
 
         population.sort(key=len, reverse=True)
+
         if len(population[0]) > len(best):
             best = population[0][:]
+
         progress(generation, len(best))
 
         if len(best) == n * n and is_valid_tour(best, n):
-            return{
+            return {
                 "algorithm": "Genetic Algorithm",
                 "success": True,
                 "path": best,
@@ -138,36 +163,51 @@ def genetic_algorithm(n, start=(0,0), population_size=60, generations=250, mutat
                 "stopped": False
             }
 
-        # keep the top 10% as is
+        # Keep the top 10% of the population
         elite = min(population_size, max(1, population_size // 10))
         new_population = [p[:] for p in population[:elite]]
 
         def pick():
-            # tournament of 4, longest path wins
-            return max(random.sample(population, min(4, len(population))), key=len)
-        
+            return max(
+                random.sample(population, min(4, len(population))),
+                key=len
+            )
+
         while len(new_population) < population_size:
-            if cancelled():
-                break
-            child = crossover(pick(), pick(), n, start, cancelled)
-            if cancelled():
-                break
-            if random.random() < mutation_rate:
-                child = mutate(child, n, start, cancelled)
-                new_population.append(child)
-            population = new_population
+
             if cancelled():
                 break
 
+            child = crossover(pick(), pick(), n, start, cancelled)
+
+            if cancelled():
+                break
+
+            if random.random() < mutation_rate:
+                child = mutate(child, n, start, cancelled)
+
+            if cancelled():
+                break
+
+            new_population.append(child)
+
+        if cancelled():
+            break
+
+        population = new_population
+        completed_generations = generation
+
     population.sort(key=len, reverse=True)
+
     if len(population[0]) > len(best):
         best = population[0][:]
-    return{
+
+    return {
         "algorithm": "Genetic Algorithm",
         "success": len(best) == n * n and is_valid_tour(best, n),
         "path": best,
         "execution_time": time.perf_counter() - start_time,
         "board_size": n,
-        "iterations": generation,
+        "iterations": completed_generations,
         "stopped": cancelled()
     }
