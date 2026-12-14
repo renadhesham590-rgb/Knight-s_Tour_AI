@@ -1,4 +1,3 @@
-#Creates and manages the board, visited squares, and path
 class KnightBoard:
     
     def __init__ (self, n):
